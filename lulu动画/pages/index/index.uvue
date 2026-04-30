@@ -1,24 +1,125 @@
 <template>
-	<view>
-		<image class="logo" src="/static/logo.png"></image>
-		<text class="title">{{title}}</text>
+	<view class="container">
+		<text class="app-title">水豚噜噜动作控制台</text>
+		<view class="card">
+			<text class="status">当前动作：{{ currentAction }}</text>
+			<text class="emoji">{{ currentEmoji }}</text>
+			<text class="tip">{{ actionTip }}</text>
+		</view>
+
+		<view class="action-grid">
+			<button class="action-btn" v-for="item in actions" :key="item.name" @click="triggerAction(item)">
+				{{ item.label }}
+			</button>
+		</view>
+
+		<button class="reset-btn" @click="resetAction">恢复待机</button>
 	</view>
 </template>
 
 <script setup lang="uts">
-	const title = ref('Hello')
+	type LuluAction = {
+		name: string
+		label: string
+		emoji: string
+		tip: string
+	}
+
+	const actions = ref<LuluAction[]>([
+		{ name: 'eat', label: '开始吃草', emoji: '🌿', tip: '噜噜正在认真干饭中。' },
+		{ name: 'swim', label: '去泡温泉', emoji: '♨️', tip: '噜噜很享受，进入放松模式。' },
+		{ name: 'run', label: '开心奔跑', emoji: '💨', tip: '噜噜冲刺中，请注意避让！' },
+		{ name: 'sleep', label: '原地睡觉', emoji: '😴', tip: '噜噜进入休息状态，请保持安静。' },
+		{ name: 'wave', label: '挥手打招呼', emoji: '👋', tip: '噜噜向你挥了挥小短手。' }
+	])
+
+	const currentAction = ref('待机')
+	const currentEmoji = ref('🦫')
+	const actionTip = ref('点击下方按钮，控制噜噜的动作。')
+
+	const triggerAction = (item: LuluAction) => {
+		currentAction.value = item.label
+		currentEmoji.value = item.emoji
+		actionTip.value = item.tip
+		uni.showToast({
+			title: `噜噜：${item.label}`,
+			icon: 'none'
+		})
+	}
+
+	const resetAction = () => {
+		currentAction.value = '待机'
+		currentEmoji.value = '🦫'
+		actionTip.value = '噜噜已回到待机状态。'
+		uni.showToast({
+			title: '已恢复待机',
+			icon: 'none'
+		})
+	}
 </script>
 
 <style>
-	.logo {
-		height: 100px;
-		width: 100px;
-		margin: 100px auto 25px auto;
+	.container {
+		padding: 20px;
+		background-color: #fff8ef;
+		min-height: 100vh;
 	}
 
-	.title {
-		font-size: 18px;
-		color: #8f8f94;
+	.app-title {
+		font-size: 24px;
+		font-weight: bold;
 		text-align: center;
+		color: #6d4c41;
+		margin-top: 12px;
+	}
+
+	.card {
+		margin-top: 20px;
+		padding: 20px;
+		border-radius: 14px;
+		background-color: #ffffff;
+		align-items: center;
+		box-shadow: 0 4px 16px rgba(109, 76, 65, 0.08);
+	}
+
+	.status {
+		font-size: 18px;
+		color: #5d4037;
+	}
+
+	.emoji {
+		font-size: 56px;
+		margin-top: 12px;
+	}
+
+	.tip {
+		margin-top: 10px;
+		font-size: 14px;
+		color: #8d6e63;
+		text-align: center;
+	}
+
+	.action-grid {
+		margin-top: 20px;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: space-between;
+	}
+
+	.action-btn {
+		width: 48%;
+		margin-top: 10px;
+		border-radius: 12px;
+		background-color: #ffe0b2;
+		color: #5d4037;
+		font-size: 15px;
+	}
+
+	.reset-btn {
+		margin-top: 18px;
+		border-radius: 12px;
+		background-color: #d7ccc8;
+		color: #4e342e;
+		font-size: 15px;
 	}
 </style>
